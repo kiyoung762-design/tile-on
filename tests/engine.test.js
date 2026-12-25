@@ -530,6 +530,174 @@
     for (const seed of [101, 202, 303]) simulate(seed, 'normal', 900);
   });
 
+  /* ================= v2.0 — player counts, seeds, duel helpers ================= */
+  test('v2 deck: 2-player duel deals 14×2 and leaves 78 in the deck', function () {
+    const g = E.createGame({ rng: E.makeRng(3), players: E.buildPlayers({ mode: 'ai', count: 2 }) });
+    eq(g.players.length, 2);
+    eq(g.players[0].key, 'me'); eq(g.players[0].isHuman, true);
+    eq(g.players[1].key, 'ai1'); eq(g.players[1].isHuman, false);
+    for (const p of g.players) eq(p.hand.length, 14);
+    eq(g.deck.length, 78);
+    const cons = conservation(g); eq(cons.count, 106); eq(cons.unique, 106);
+    E.nextPlayer(g); eq(g.current, 1); E.nextPlayer(g); eq(g.current, 0);
+  });
+  test('v2 deck: 3-player game deals 42 and leaves 64; turns rotate 0→1→2→0', function () {
+    const g = E.createGame({ rng: E.makeRng(9), players: E.buildPlayers({ mode: 'ai', count: 3 }) });
+    eq(g.players.length, 3);
+    for (const p of g.players) eq(p.hand.length, 14);
+    eq(g.deck.length, 64);
+    eq([g.players[1].key, g.players[2].key].join(','), 'ai1,ai2');
+    E.nextPlayer(g); eq(g.current, 1); E.nextPlayer(g); eq(g.current, 2); E.nextPlayer(g); eq(g.current, 0);
+    eq(conservation(g).count, 106);
+  });
+  test('v2 deck: playerCount shorthand works (2, 3, 4) and defaults stay 4 players', function () {
+    eq(E.createGame({ rng: E.makeRng(1), playerCount: 2 }).players.length, 2);
+    eq(E.createGame({ rng: E.makeRng(1), playerCount: 3 }).deck.length, 64);
+    eq(E.createGame({ rng: E.makeRng(1) }).players.length, 4);
+    eq(E.createGame({ rng: E.makeRng(1) }).deck.length, 50);
+  });
+  test('v2 buildPlayers: ai 2/3/4 → 1 human + AI seats 하루·노아·세라', function () {
+    const p2 = E.buildPlayers({ mode: 'ai', count: 2 });
+    eq(p2.length, 2); eq(p2.filter(function (x) { return x.isHuman; }).length, 1); eq(p2[1].key, 'ai1');
+    const p4 = E.buildPlayers({ mode: 'ai', count: 4 });
+    eq(p4.map(function (x) { return x.key; }).join(','), 'me,ai1,ai2,ai3');
+  });
+  test('v2 buildPlayers: pass & play all human 2~4, and AI mix (count 3 → 2 humans + 1 AI)', function () {
+    const p2 = E.buildPlayers({ mode: 'pass', count: 2 });
+    eq(p2.length, 2); eq(p2.every(function (x) { return x.isHuman; }), true);
+    eq(p2.map(function (x) { return x.key; }).join(','), 'p1,p2');
+    const p3 = E.buildPlayers({ mode: 'pass', count: 3, aiMix: 1 });
+    eq(p3.length, 3); eq(p3.filter(function (x) { return x.isHuman; }).length, 2);
+    eq(p3[2].key, 'ai1'); eq(p3[2].isHuman, false);
+    const p4 = E.buildPlayers({ mode: 'pass', count: 4, aiMix: 2 });
+    eq(p4.filter(function (x) { return x.isHuman; }).length, 2);
+    eq(p4.map(function (x) { return x.key; }).join(','), 'p1,p2,ai1,ai2');
+    eq(E.buildPlayers({ mode: 'pass', count: 2, aiMix: 2 }).filter(function (x) { return x.isHuman; }).length, 2);
+  });
+  test('v2 buildPlayers: seed challenge is 1:1 (me vs ai1)', function () {
+    const p = E.buildPlayers({ mode: 'seed' });
+    eq(p.length, 2); eq(p[0].key, 'me'); eq(p[1].key, 'ai1');
+  });
+  test('v2 pass & play: a human-only game advances between humans and ends with a winner', function () {
+    const g = E.createGame({ rng: E.makeRng(21), players: E.buildPlayers({ mode: 'pass', count: 3 }) });
+    eq(g.players.every(function (p) { return p.isHuman; }), true);
+    // the melded player empties their hand with a run of 3 tiles
+    g.players[0].hasMeld = true;
+    g.board = [];
+    const h = [T('red', 3), T('red', 4), T('red', 5)];
+    g.players[0].hand = h;
+    const snap = E.snapshotTurn(g);
+    g.board = [h];
+    g.players[0].hand = [];
+    const v = E.validatePlay(g, snap);
+    assert(v.ok, JSON.stringify(v));
+    const res = E.applyPlan(g, { type: 'meld', newBoard: g.board, newHand: [] });
+    assert(res && res.winner === 0 && res.winnerIsHuman);
+    eq(res.list.length, 3);
+    eq(g.phase, 'over');
+  });
+  test('v2 seed: same seed → identical hands and deck order; different seed → different deal', function () {
+    const a = E.createGame({ seed: 'K7Q2', players: E.buildPlayers({ mode: 'seed' }) });
+    const b = E.createGame({ seed: 'k7q2', players: E.buildPlayers({ mode: 'seed' }) });
+    const c = E.createGame({ seed: 'K7Q3', players: E.buildPlayers({ mode: 'seed' }) });
+    eq(a.seed, 'K7Q2');
+    eq(ids(a.players[0].hand).join(','), ids(b.players[0].hand).join(','));
+    eq(ids(a.players[1].hand).join(','), ids(b.players[1].hand).join(','));
+    eq(ids(a.deck).join(','), ids(b.deck).join(','));
+    assert(ids(a.players[0].hand).join(',') !== ids(c.players[0].hand).join(','), 'different seed should differ');
+    eq(a.deck.length, 78);
+  });
+  test('v2 seed: normalizeSeed / makeSeedCode', function () {
+    eq(E.normalizeSeed(' k7-q2 '), 'K7Q2');
+    eq(E.normalizeSeed('ab'), null);
+    eq(E.normalizeSeed(''), null);
+    const code = E.makeSeedCode(E.makeRng(5));
+    eq(code.length, 4); assert(/^[A-HJ-NP-Z2-9]{4}$/.test(code), code);
+    eq(E.seedHash('K7Q2'), E.seedHash('k7q2'));
+    assert(E.seedHash('K7Q2') !== E.seedHash('K7Q3'));
+  });
+  test('v2 seed: same seed + same AI turns → identical board (fair linked challenge)', function () {
+    function playAiTurn(g) {
+      const plan = E.aiPlan(g, 'normal');
+      if (plan.type === 'draw') { E.drawTile(g); E.recordPass(g); }
+      else E.applyPlan(g, plan);
+      E.nextPlayer(g);
+      return g;
+    }
+    const a = E.createGame({ seed: 'MN42', difficulty: 'normal', players: E.buildPlayers({ mode: 'seed' }) });
+    const b = E.createGame({ seed: 'MN42', difficulty: 'normal', players: E.buildPlayers({ mode: 'seed' }) });
+    // human passes (draws) then AI answers — twice
+    for (let i = 0; i < 2; i++) {
+      E.drawTile(a); E.recordPass(a); E.nextPlayer(a); playAiTurn(a);
+      E.drawTile(b); E.recordPass(b); E.nextPlayer(b); playAiTurn(b);
+    }
+    eq(a.current, 0);
+    eq(ids(a.players[0].hand).join(','), ids(b.players[0].hand).join(','));
+    eq(a.board.map(function (s) { return s.map(function (t) { return t.id; }).join('+'); }).join('|'), b.board.map(function (s) { return s.map(function (t) { return t.id; }).join('+'); }).join('|'));
+    eq(a.deck.length, b.deck.length);
+  });
+  test('v2 compareChallenge: win beats loss, fewer turns wins, then lower hand points, tie = 0', function () {
+    eq(E.compareChallenge({ won: true, turns: 9, hp: 0 }, { won: false, turns: 5, hp: 3 }), 1);
+    eq(E.compareChallenge({ won: false, turns: 9, hp: 0 }, { won: true, turns: 12, hp: 0 }), -1);
+    eq(E.compareChallenge({ won: true, turns: 7, hp: 0 }, { won: true, turns: 9, hp: 0 }), 1);
+    eq(E.compareChallenge({ won: true, turns: 10, hp: 0 }, { won: true, turns: 8, hp: 0 }), -1);
+    eq(E.compareChallenge({ won: false, turns: 9, hp: 4 }, { won: false, turns: 9, hp: 11 }), 1);
+    eq(E.compareChallenge({ won: true, turns: 8, hp: 0 }, { won: true, turns: 8, hp: 0 }), 0);
+    eq(E.compareChallenge(null, { won: true, turns: 8, hp: 0 }), 0);
+  });
+  test('v2 jokerReclaims: swap detected, plain extension is not a reclaim', function () {
+    const j = J(0), t1 = T('red', 5, 0), t2 = T('red', 6, 0), t7 = T('red', 7, 0);
+    const prev = [[t1, t2, j]];
+    eq(E.jokerReclaims(prev, [[t1, t2, t7], [T('blue', 9), T('blue', 10), j]]).join(','), 'joker-0');
+    eq(E.jokerReclaims(prev, [[t1, t2, t7, j]]).length, 0);
+    eq(E.jokerReclaims(prev, [[t1, T('blue', 5), j]]).join(','), 'joker-0');
+    eq(E.jokerReclaims(prev, prev).length, 0);
+    eq(E.jokerReclaims([], []).length, 0);
+  });
+  test('v2 simulation: 2-player AI duel finishes with 2 ranked results', function () {
+    const r = simCfg({ seed: 'DUEL', difficulty: 'normal', players: E.buildPlayers({ mode: 'ai', count: 2 }) }, 900);
+    eq(r.state.results.list.length, 2);
+    eq(r.state.results.list[0].rank, 1); eq(r.state.results.list[1].rank, 2);
+    assert(r.moves > 5, 'moves ' + r.moves);
+  });
+  test('v2 simulation: 3-player AI game finishes with 3 ranked results', function () {
+    const r = simCfg({ seed: 'TRIO', difficulty: 'normal', players: E.buildPlayers({ mode: 'ai', count: 3 }) }, 1000);
+    eq(r.state.results.list.length, 3);
+    eq(r.state.results.list[2].rank, 3);
+  });
+  test('v2 simulation: seeded 1:1 games with the same seed are identical deals (2nd seed too)', function () {
+    const a = E.createGame({ seed: 'ZW3P', players: E.buildPlayers({ mode: 'seed' }) });
+    const b = E.createGame({ seed: 'ZW3P', players: E.buildPlayers({ mode: 'seed' }) });
+    eq(ids(a.players[0].hand).join(','), ids(b.players[0].hand).join(','));
+    eq(ids(a.deck).slice(-6).join(','), ids(b.deck).slice(-6).join(','));
+  });
+  function simCfg(opts, maxTurns) {
+    const state = E.createGame(opts);
+    let guard = 0, moves = 0, draws = 0;
+    while (state.phase === 'playing' && guard++ < maxTurns) {
+      const p = state.players[state.current];
+      const snap = E.snapshotTurn(state);
+      const plan = E.aiPlan(state, opts.difficulty || 'normal');
+      if (plan.type === 'draw') {
+        E.drawTile(state); draws++;
+        if (E.recordPass(state)) break;
+      } else {
+        state.board = plan.newBoard.map(function (s) { return s.slice(); });
+        p.hand = plan.newHand.slice();
+        if (plan.type === 'meld') p.hasMeld = true;
+        const v = E.validatePlay(state, snap);
+        if (!v.ok) throw new Error('AI plan failed validation: ' + JSON.stringify(v));
+        moves++;
+        if (E.applyPlan(state, plan)) break;
+      }
+      const c = conservation(state);
+      if (c.count !== 106 || c.unique !== 106) throw new Error('conservation broken: ' + JSON.stringify(c));
+      E.nextPlayer(state);
+    }
+    if (state.phase !== 'over') throw new Error('did not finish within ' + maxTurns + ' turns');
+    return { state: state, moves: moves, draws: draws };
+  }
+
   function runTests() {
     const out = [];
     let passed = 0;

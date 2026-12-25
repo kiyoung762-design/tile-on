@@ -17,6 +17,49 @@
   const MELD_MIN = 30;
   const HAND_SIZE = 14;
   const NKEYS = 53;
+  const AI_KEYS = ['ai1', 'ai2', 'ai3'];
+  const SEED_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I·O·0·1 (hard to misread)
+
+  /* ---------------- Seeds (same seed = same deal everywhere) ---------------- */
+  function normalizeSeed(s) {
+    const v = String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    return v.length >= 4 ? v : null;
+  }
+  function seedHash(str) { // FNV-1a 32-bit
+    const s = String(str).toUpperCase();
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0) || 1;
+  }
+  function makeSeedCode(rng) {
+    const r = rng || Math.random;
+    let out = '';
+    for (let i = 0; i < 4; i++) out += SEED_CHARS.charAt(Math.floor(r() * SEED_CHARS.length));
+    return out;
+  }
+
+  /* ---------------- Player configs ---------------- */
+  function defaultPlayers(n) {
+    const out = [{ key: 'me', isHuman: true }];
+    for (let i = 1; i < n; i++) out.push({ key: 'ai' + i, isHuman: false });
+    return out;
+  }
+  // mode 'ai' · 'pass' (pass & play, optional AI mix) · 'seed' (1:1 seeded challenge)
+  function buildPlayers(opts) {
+    opts = opts || {};
+    const mode = opts.mode || 'ai';
+    const count = Math.max(2, Math.min(4, opts.count || 4));
+    const aiMix = Math.max(0, Math.min(Math.max(0, count - 2), opts.aiMix || 0));
+    if (mode === 'pass') {
+      const out = [];
+      const humans = count - aiMix;
+      for (let i = 0; i < humans; i++) out.push({ key: 'p' + (i + 1), isHuman: true });
+      for (let i = 0; i < aiMix; i++) out.push({ key: 'ai' + (i + 1), isHuman: false });
+      return out;
+    }
+    if (mode === 'seed') return [{ key: 'me', isHuman: true }, { key: 'ai1', isHuman: false }];
+    return defaultPlayers(count);
+  }
 
   /* ---------------- RNG ---------------- */
   function makeRng(seed) {
@@ -212,14 +255,17 @@
   /* ---------------- Game state ---------------- */
   function createGame(opts) {
     opts = opts || {};
-    const rng = opts.rng || Math.random;
+    const seedStr = normalizeSeed(opts.seed);
+    const rng = opts.rng || (seedStr ? makeRng(seedHash(seedStr)) : Math.random);
+    const cfg = (opts.players && opts.players.length) ? opts.players : defaultPlayers(opts.playerCount || 4);
     const deck = shuffle(createDeck(), rng);
-    const players = [
-      { id: 0, name: 'me', isHuman: true, hand: [], hasMeld: false },
-      { id: 1, name: 'ai1', isHuman: false, hand: [], hasMeld: false },
-      { id: 2, name: 'ai2', isHuman: false, hand: [], hasMeld: false },
-      { id: 3, name: 'ai3', isHuman: false, hand: [], hasMeld: false }
-    ];
+    const players = cfg.map(function (c, i) {
+      const isH = !!c.isHuman;
+      return {
+        id: i, key: c.key || (i === 0 ? 'me' : 'ai' + i),
+        isHuman: isH, isAI: !isH, hand: [], hasMeld: false
+      };
+    });
     for (let r = 0; r < HAND_SIZE; r++) {
       for (const p of players) p.hand.push(deck.pop());
     }
@@ -232,6 +278,7 @@
       passes: 0,
       turnNo: 1,
       phase: 'playing',
+      seed: seedStr,
       settings: { difficulty: opts.difficulty || 'normal', timer: opts.timer === undefined ? 60 : opts.timer },
       winner: null,
       results: null
@@ -714,10 +761,46 @@
     return plan;
   }
 
+  /* ---------------- Duel helpers (banners · seed challenge) ---------------- */
+  // Jokers that used to sit with a set of tiles and no longer share a set with all of them
+  // (a real tile swapped in → joker reclaimed / moved to another set).
+  function jokerReclaims(prevBoard, newBoard) {
+    const out = [];
+    const comp = function (board) {
+      const m = new Map();
+      for (const s of board) for (const t of s) if (t && t.joker) m.set(t.id, new Set(s.filter(function (x) { return x.id !== t.id; }).map(function (x) { return x.id; })));
+      return m;
+    };
+    const before = comp(prevBoard || []), after = comp(newBoard || []);
+    for (const pair of before) {
+      const id = pair[0], was = pair[1];
+      const now = after.get(id);
+      if (!now) { out.push(id); continue; }
+      for (const c of was) if (!now.has(c)) { out.push(id); break; }
+    }
+    return out;
+  }
+
+  // Seed challenge record: { won:bool, turns:int, hp:int (hand points left when the game ended) }
+  // -> 1 when `mine` beats `theirs`, -1 when `theirs` beats `mine`, 0 on an exact tie.
+  function compareChallenge(mine, theirs) {
+    if (!mine || !theirs) return 0;
+    const aw = !!mine.won, bw = !!theirs.won;
+    if (aw !== bw) return aw ? 1 : -1;
+    const at = mine.turns | 0, bt = theirs.turns | 0;
+    if (at !== bt) return at < bt ? 1 : -1;
+    const ah = mine.hp | 0, bh = theirs.hp | 0;
+    if (ah !== bh) return ah < bh ? 1 : -1;
+    return 0;
+  }
+
   /* ---------------- Exports ---------------- */
   const api = {
     COLORS: COLORS, COLOR_PREFIX: COLOR_PREFIX, COLOR_INDEX: COLOR_INDEX, COLOR_HEX: COLOR_HEX, COLOR_MARK: COLOR_MARK,
     JOKER_IDX: JOKER_IDX, JOKER_PENALTY: JOKER_PENALTY, MELD_MIN: MELD_MIN, HAND_SIZE: HAND_SIZE,
+    AI_KEYS: AI_KEYS, SEED_CHARS: SEED_CHARS,
+    normalizeSeed: normalizeSeed, seedHash: seedHash, makeSeedCode: makeSeedCode,
+    defaultPlayers: defaultPlayers, buildPlayers: buildPlayers,
     makeRng: makeRng, shuffle: shuffle,
     makeTile: makeTile, makeJoker: makeJoker, createDeck: createDeck,
     tileKeyName: tileKeyName, tileKeyIndex: tileKeyIndex,
@@ -727,6 +810,7 @@
     createGame: createGame, snapshotTurn: snapshotTurn, restoreSnapshot: restoreSnapshot, sameBoard: sameBoard,
     validatePlay: validatePlay, applyPlan: applyPlan, drawTile: drawTile, recordPass: recordPass, nextPlayer: nextPlayer,
     computeResults: computeResults,
+    jokerReclaims: jokerReclaims, compareChallenge: compareChallenge,
     solvePool: solvePool, findInitialMeld: findInitialMeld, findGeneralPlay: findGeneralPlay,
     findBestPlay: findBestPlay, greedyPlay: greedyPlay, aiPlan: aiPlan
   };

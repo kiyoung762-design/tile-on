@@ -2,18 +2,36 @@
   "name": "타일ON — TILE ON | 다온소프트",
   "short_name": "타일ON",
   "id": "/tile-on/",
-  "description": "106장 도자기 타일을 30점으로 깨우는 두뇌 보드게임 · 스마트 AI 3명 · 그룹·런·조커 회수 · 솔버 힌트 · 100% 무료",
+  "description": "타일ON (TILE ON) v2.0 — 106장 도자기 타일 두뇌 보드게임 · 가로 대결 테이블 · AI 1:1/3인/4인 · 친구 패스앤플레이 · 시드 챌린지 · 🌐 온라인 대결 · 100% 무료",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#2c180c",
   "theme_color": "#2c180c",
-  "categories": ["games", "board"],
+  "categories": [
+    "games",
+    "board"
+  ],
   "icons": [
-    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

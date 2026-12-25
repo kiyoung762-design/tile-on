@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <title>타일ON — TILE ON | 다온소프트</title>
-  <meta name="description" content="타일ON (TILE ON) — 106장 도자기 타일을 30점으로 깨우는 두뇌 보드게임! 스마트 AI 3명, 첫 등록 30점, 그룹·런·조커 회수, 힌트 솔버. 100% 무료 · 광고 0 · 가입 0. © DAONSOFT">
+  <meta name="description" content="타일ON (TILE ON) v2.0 — 106장 도자기 타일을 30점으로 깨우는 두뇌 보드게임! 가로 대결 테이블, AI 1:1·3인·4인 대결, 친구와 패스앤플레이, 시드 챌린지, 🌐 온라인 대결(빠른 매칭·공개 대기실·초대 코드). 100% 무료 · 광고 0 · 가입 0. © DAONSOFT">
   <meta name="theme-color" content="#2c180c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="타일ON">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DAONSOFT">
-  <meta property="og:title" content="🀄 타일ON — TILE ON | 도자기 타일 두뇌 보드게임">
-  <meta property="og:description" content="106장 도자기 타일 · 첫 등록 30점 · 그룹·런·조커 회수 · 스마트 AI 3명 · 솔버 힌트 · 100% 무료">
+  <meta property="og:title" content="🀄 타일ON — TILE ON v2.0 | 가로 대결 보드게임">
+  <meta property="og:description" content="106장 도자기 타일 · 가로 대결 테이블 · AI 1:1/3인/4인 · 친구 패스앤플레이 · 시드 챌린지 · 🌐 온라인 대결 · 100% 무료">
   <meta property="og:url" content="https://kiyoung762-design.github.io/tile-on/">
   <meta property="og:image" content="https://kiyoung762-design.github.io/tile-on/assets/og-tileon.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="🀄 타일ON — TILE ON | 도자기 타일 보드게임">
-  <meta name="twitter:description" content="106장 도자기 타일 · 첫 등록 30점 · 스마트 AI 3명 · 솔버 힌트 · 100% 무료">
+  <meta name="twitter:description" content="106장 도자기 타일 · 가로 대결 테이블 · AI 대결 · 패스앤플레이 · 시드 챌린지 · 온라인 대결 · 100% 무료">
   <meta name="twitter:image" content="https://kiyoung762-design.github.io/tile-on/assets/og-tileon.jpg">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -29,6 +29,7 @@
   <script src="js/engine.js" defer></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/audio.js" defer></script>
+  <script src="js/online.js" defer></script>
   <script src="js/render.js" defer></script>
   <script src="js/game.js" defer></script>
 </head>
@@ -41,6 +42,8 @@
       <span class="brand-ds">DAONSOFT</span><span class="brand-dot">·</span><span class="brand-on">TILE<b>ON</b></span>
     </div>
     <div class="top-actions">
+      <button type="button" id="btnHelp" class="icon-btn" data-i18n-title="helpBtn"><span aria-hidden="true">📖</span></button>
+      <button type="button" id="btnRotate" class="pill-btn rotate-btn" data-i18n-title="rotateBtn"><span class="rot-ico" aria-hidden="true">↻</span><span data-i18n="rotateShort">가로</span></button>
       <button type="button" id="btnScore" class="pill-btn" data-i18n="scoreboardBtn" hidden>점수판</button>
       <div class="lang-switch" role="group" aria-label="Language">
         <button type="button" class="lang-btn active" data-lang="ko">KO</button>
@@ -70,14 +73,42 @@
         </div>
       </div>
       <div class="title-kicker" data-i18n="kicker">DAONSOFT · 6호 보드게임</div>
-      <h1 class="title-logo"><span class="tl-tile">TILE</span><span class="tl-on">ON</span></h1>
+      <h1 class="title-logo"><span class="tl-tile">TILE</span><span class="tl-on">ON</span><span class="tl-ver">v2.0</span></h1>
       <div class="title-ko" data-i18n="appNameKo">타일ON</div>
       <p class="title-tag" data-i18n="tagline">106장 도자기 타일을 30점으로 깨우는 두뇌 보드게임</p>
-      <p class="title-tag2" data-i18n="tagline2">스마트 AI 3명과 한 판! 세트를 만들고, 늘리고, 조커를 빼앗아라.</p>
+      <p class="title-tag2" data-i18n="tagline2">AI 대결 · 친구와 패스앤플레이 · 시드 챌린지 · 🌐 온라인 대결까지 — 한 화면 가로 테이블에서!</p>
+      <div id="challengeBanner" class="challenge-banner" hidden></div>
     </div>
 
     <div class="title-panel">
-      <div class="opt-row">
+      <div class="opt-row opt-mode">
+        <span class="opt-label" data-i18n="modeLabel">모드</span>
+        <div class="seg seg-mode" id="modeSeg" role="group" aria-label="Game mode">
+          <button type="button" data-mode="ai" class="active"><i aria-hidden="true">🤖</i><span data-i18n="modeAI">AI 대결</span></button>
+          <button type="button" data-mode="pass"><i aria-hidden="true">👥</i><span data-i18n="modePass">친구 같이하기</span></button>
+          <button type="button" data-mode="seed"><i aria-hidden="true">🏆</i><span data-i18n="modeSeed">시드 챌린지</span></button>
+          <button type="button" data-mode="online"><i aria-hidden="true">🌐</i><span data-i18n="modeOnline">온라인 대결</span></button>
+        </div>
+      </div>
+      <p class="mode-note" id="modeNote"></p>
+
+      <div class="opt-row" id="rowCount">
+        <span class="opt-label" data-i18n="countLabel">인원</span>
+        <div class="seg" id="countSeg" role="group" aria-label="Players">
+          <button type="button" data-count="2" data-i18n="count2">1:1</button>
+          <button type="button" data-count="3" data-i18n="count3">3인</button>
+          <button type="button" data-count="4" class="active" data-i18n="count4">4인</button>
+        </div>
+      </div>
+      <div class="opt-row" id="rowAiMix" hidden>
+        <span class="opt-label" data-i18n="aiMixLabel">AI 섞기</span>
+        <div class="seg" id="mixSeg" role="group" aria-label="AI mix">
+          <button type="button" data-mix="0" class="active" data-i18n="aiMix0">없음</button>
+          <button type="button" data-mix="1" data-i18n="aiMix1">AI 1명</button>
+          <button type="button" data-mix="2" data-i18n="aiMix2">AI 2명</button>
+        </div>
+      </div>
+      <div class="opt-row" id="rowDiff">
         <span class="opt-label" data-i18n="diffLabel">AI 난이도</span>
         <div class="seg" id="diffSeg" role="group" aria-label="AI difficulty">
           <button type="button" data-diff="easy" data-i18n="diffEasy">쉬움</button>
@@ -85,7 +116,7 @@
           <button type="button" data-diff="hard" data-i18n="diffHard">어려움</button>
         </div>
       </div>
-      <div class="opt-row">
+      <div class="opt-row" id="rowTimer">
         <span class="opt-label" data-i18n="timerLabel">턴 제한 시간</span>
         <div class="seg" id="timerSeg" role="group" aria-label="Turn timer">
           <button type="button" data-timer="30" data-i18n="timer30">30초</button>
@@ -93,11 +124,48 @@
           <button type="button" data-timer="0" data-i18n="timerInf">무제한</button>
         </div>
       </div>
+      <div class="opt-row" id="rowSeed" hidden>
+        <span class="opt-label" data-i18n="seedLabel">시드</span>
+        <div class="seed-row">
+          <input id="seedInput" class="seed-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-ph="seedPh" placeholder="ABCD">
+          <button type="button" id="btnSeedRoll" class="mini-btn" data-i18n-title="seedRoll">🎲</button>
+          <button type="button" id="btnSeedCopy" class="mini-btn" data-i18n-title="seedCopy">🔗</button>
+        </div>
+      </div>
+      <div class="seed-note" id="seedNote" hidden data-i18n="seedNote"></div>
+
+      <!-- 🌐 online lobby -->
+      <div id="onlinePanel" class="online-panel" hidden>
+        <div class="opt-row">
+          <span class="opt-label" data-i18n="nickLabel">닉네임</span>
+          <div class="nick-row">
+            <input id="nickInput" class="nick-input" maxlength="12" autocomplete="off" spellcheck="false" data-i18n-ph="nickPh" placeholder="타일러">
+            <button type="button" id="btnNickRoll" class="mini-btn" data-i18n-title="nickRoll">🎲</button>
+          </div>
+        </div>
+        <div class="online-status" id="onlineStatus"><i class="dot"></i><span id="onlineStatusText">연결 중…</span></div>
+        <div class="online-actions">
+          <button type="button" id="btnQuickMatch" class="btn-online-primary"><i aria-hidden="true">⚡</i><span data-i18n="quickMatch">빠른 매칭</span></button>
+          <button type="button" id="btnCreateRoom" class="btn-online-ghost"><i aria-hidden="true">🏠</i><span data-i18n="createRoom">방 만들기</span></button>
+        </div>
+        <div class="join-row">
+          <input id="joinCodeInput" class="code-input" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" data-i18n-ph="codePh" placeholder="CODE">
+          <button type="button" id="btnJoinCode" class="btn-online-ghost"><i aria-hidden="true">🔑</i><span data-i18n="joinByCode">코드로 입장</span></button>
+        </div>
+        <div class="lobby-head">
+          <span data-i18n="lobbyTitle">공개 대기실</span>
+          <span class="lobby-count" id="lobbyCount"></span>
+          <button type="button" id="btnLobbyRefresh" class="mini-btn" data-i18n-title="refresh">⟳</button>
+        </div>
+        <div id="roomList" class="room-list"></div>
+      </div>
+
       <button type="button" id="btnStart" class="btn-start"><span data-i18n="startBtn">게임 시작</span><span class="btn-start-arrow" aria-hidden="true">▶</span></button>
       <div class="title-records">
         <div class="rec"><b id="recGames">0</b><span data-i18n="recGames">플레이</span></div>
         <div class="rec"><b id="recWins">0</b><span data-i18n="recWins">승리</span></div>
         <div class="rec"><b id="recRate">–</b><span data-i18n="recRate">승률</span></div>
+        <div class="rec"><b id="recStreak">0</b><span data-i18n="recStreak">최고 연승</span></div>
       </div>
     </div>
 
@@ -116,34 +184,41 @@
         <div class="mini-example"><div class="tiles" id="exampleJoker"></div><span data-i18n="howJokerTag">조커</span></div>
       </div>
     </div>
-    <div class="title-foot" data-i18n="footer">© DAONSOFT · 100% 무료 · 광고 0 · 회원가입 0 · 기록은 이 기기에만 저장됩니다</div>
-    <a class="title-privacy" href="privacy.html" data-i18n="privacy">개인정보 처리방침</a>
+    <div class="title-footwrap">
+      <div class="title-foot" data-i18n="footer">© DAONSOFT · 100% 무료 · 광고 0 · 회원가입 0 · 기록은 이 기기에만 저장됩니다</div>
+      <a class="title-privacy" href="privacy.html" data-i18n="privacy">개인정보 처리방침</a>
+    </div>
   </section>
 
   <!-- ================= GAME ================= -->
   <section id="gameScreen" class="screen" aria-label="Game" hidden>
-    <div id="playersStrip">
-      <div class="pchip" data-p="1">
-        <span class="avatar" aria-hidden="true">하</span>
-        <div class="pinfo"><div class="pname">하루</div><div class="pmeta"><span class="pcount">14</span><span class="pmeld no"></span></div></div>
-      </div>
-      <div class="pchip" data-p="2">
-        <span class="avatar" aria-hidden="true">노</span>
-        <div class="pinfo"><div class="pname">노아</div><div class="pmeta"><span class="pcount">14</span><span class="pmeld no"></span></div></div>
-      </div>
-      <div class="pchip" data-p="3">
-        <span class="avatar" aria-hidden="true">세</span>
-        <div class="pinfo"><div class="pname">세라</div><div class="pmeta"><span class="pcount">14</span><span class="pmeld no"></span></div></div>
-      </div>
-      <div class="pchip me" data-p="0">
+    <div id="seats">
+      <div class="seat" data-p="0">
         <span class="avatar" aria-hidden="true">나</span>
-        <div class="pinfo"><div class="pname">나</div><div class="pmeta"><span class="pcount">14</span><span class="pmeld no"></span></div></div>
+        <div class="sinfo"><div class="sname">나</div><div class="smeta"><b class="pcount">14</b><span class="punit" data-i18n="unitTiles">장</span><span class="pmeld no"></span></div></div>
+        <span class="sthink" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="seat" data-p="1">
+        <span class="avatar" aria-hidden="true">하</span>
+        <div class="sinfo"><div class="sname">하루</div><div class="smeta"><b class="pcount">14</b><span class="punit" data-i18n="unitTiles">장</span><span class="pmeld no"></span></div></div>
+        <span class="sthink" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="seat" data-p="2">
+        <span class="avatar" aria-hidden="true">노</span>
+        <div class="sinfo"><div class="sname">노아</div><div class="smeta"><b class="pcount">14</b><span class="punit" data-i18n="unitTiles">장</span><span class="pmeld no"></span></div></div>
+        <span class="sthink" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="seat" data-p="3">
+        <span class="avatar" aria-hidden="true">세</span>
+        <div class="sinfo"><div class="sname">세라</div><div class="smeta"><b class="pcount">14</b><span class="punit" data-i18n="unitTiles">장</span><span class="pmeld no"></span></div></div>
+        <span class="sthink" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
     </div>
 
     <div id="boardBar">
       <div class="deck-chip"><span class="deck-icon" aria-hidden="true"></span><span data-i18n="deckLabel">더미</span><b id="deckCount">50</b></div>
       <div id="turnInfo" class="mine">내 차례!</div>
+      <div id="netChip" class="net-chip" hidden></div>
       <div id="timerChip"><span class="timer-ico" aria-hidden="true">⏱</span><b id="timerSec">60</b></div>
       <div id="timerTrack"><div id="timerFill"></div></div>
     </div>
@@ -157,6 +232,7 @@
     <div id="boardWrap">
       <div id="board" class="felt" aria-label="Table"></div>
       <div id="boardEmptyMsg" data-i18n="boardEmpty">손패 타일을 여기로 끌어다 놓거나, 타일을 골라 ‘새 세트’를 누르세요</div>
+      <div id="duelBanner" class="duel-banner" hidden></div>
     </div>
 
     <div id="hintBanner" class="hint-banner" hidden>
@@ -168,7 +244,7 @@
       </div>
     </div>
 
-    <div id="rackArea">
+    <div id="dock">
       <div id="actions">
         <button type="button" id="btnSortRun" class="act-btn" data-i18n-title="sortRunShort"><b>789</b><span data-i18n="sortRunShort">런 정렬</span></button>
         <button type="button" id="btnSortGroup" class="act-btn" data-i18n-title="sortGroupShort"><b>777</b><span data-i18n="sortGroupShort">그룹 정렬</span></button>
@@ -176,18 +252,63 @@
         <button type="button" id="btnReset" class="act-btn"><span class="act-ico" aria-hidden="true">⟲</span><span data-i18n="reset">초기화</span></button>
         <button type="button" id="btnHint" class="act-btn act-hint"><span class="act-ico" aria-hidden="true">💡</span><span data-i18n="hint">힌트</span></button>
       </div>
+      <div id="primaryRow">
+        <button type="button" id="btnEndTurn" class="btn-endturn"><span id="endTurnLabel">턴 완료</span></button>
+      </div>
+    </div>
+
+    <div id="rackArea">
       <div id="rack">
         <div class="rack-tier"><div class="rack-tiles" id="handRow1"></div><div class="rack-lip"></div></div>
         <div class="rack-tier"><div class="rack-tiles" id="handRow2"></div><div class="rack-lip"></div></div>
-      </div>
-      <div id="primaryRow">
-        <button type="button" id="btnEndTurn" class="btn-endturn"><span id="endTurnLabel">턴 완료</span></button>
       </div>
     </div>
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="dragLayer" aria-hidden="true"></div>
+
+  <!-- ================= PASS & PLAY PRIVACY CURTAIN ================= -->
+  <div id="curtain" hidden>
+    <div class="curtain-card">
+      <div class="curtain-avatar" id="curtainAvatar">1</div>
+      <div class="curtain-kicker" data-i18n="curtainKicker">패스 앤 플레이</div>
+      <h2 id="curtainTitle">플레이어 1님 차례</h2>
+      <p class="curtain-sub" data-i18n="curtainSub">기기를 넘겨받고, 준비되면 터치하세요</p>
+      <button type="button" id="curtainBtn" class="btn-start"><span data-i18n="curtainBtn">준비됐어요 — 시작!</span></button>
+      <p class="curtain-note" data-i18n="curtainNote">다른 플레이어의 손패는 가려져 있어요</p>
+    </div>
+  </div>
+
+  <!-- ================= HELP MODAL ================= -->
+  <div id="helpModal" class="modal" hidden>
+    <div class="modal-card help-card" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3 data-i18n="helpTitle">플레이 방법</h3><button type="button" class="modal-x" data-close="helpModal" aria-label="Close">✕</button></div>
+      <div id="helpBody"></div>
+      <p class="help-tip" data-i18n="helpRotateTip">📱 폰은 옆으로 눕히면 보드게임 카페 테이블처럼 넓은 가로 화면으로 펼쳐져요! 상단 ↻ 가로 버튼을 눌러 보세요.</p>
+      <button type="button" class="btn-ghost" data-close="helpModal" data-i18n="close" style="width:100%">닫기</button>
+    </div>
+  </div>
+
+  <!-- ================= ONLINE ROOM LOBBY ================= -->
+  <div id="roomLobby" class="modal" hidden>
+    <div class="modal-card room-card" role="dialog" aria-modal="true">
+      <div class="room-head">
+        <span class="room-kicker" data-i18n="roomCodeLabel">방 코드</span>
+        <b id="roomCode" class="room-code">ABCD</b>
+        <button type="button" id="btnCopyInvite" class="btn-ghost2"><i aria-hidden="true">🔗</i> <span data-i18n="copyInvite">초대 링크 복사</span></button>
+        <button type="button" class="modal-x" id="btnRoomClose" aria-label="Close">✕</button>
+      </div>
+      <div id="roomPlayers" class="room-players"></div>
+      <div id="roomSettings" class="room-settings"></div>
+      <div class="room-actions">
+        <label class="ai-fill" id="fillAIWrap"><input type="checkbox" id="chkFillAI"> <span data-i18n="fillAI">빈자리 AI로 채우기</span></label>
+        <button type="button" id="btnHostStart" class="btn-start"><span data-i18n="roomStart">게임 시작</span></button>
+        <button type="button" id="btnRoomLeave" class="btn-ghost" data-i18n="leaveRoom">나가기</button>
+      </div>
+      <div class="room-wait" id="roomWait" data-i18n="waitingHost">방장이 시작하면 게임이 열려요…</div>
+    </div>
+  </div>
 
   <!-- ================= SCOREBOARD MODAL ================= -->
   <div id="scoreModal" class="modal" hidden>
@@ -201,14 +322,20 @@
   <!-- ================= RESULT MODAL ================= -->
   <div id="resultModal" class="modal" hidden>
     <div class="modal-card result-card" id="resultCard" role="dialog" aria-modal="true">
-      <div id="resultCrown" aria-hidden="true">👑</div>
-      <h2 id="resultTitle">승리!</h2>
-      <p id="resultSub"></p>
-      <div id="resultList"></div>
-      <div class="result-stats" id="resultStats"></div>
-      <div class="result-actions">
-        <button type="button" id="btnAgain" class="btn-start"><span data-i18n="againBtn">한 판 더</span></button>
-        <button type="button" id="btnToTitle" class="btn-ghost" data-i18n="titleBtn">타이틀</button>
+      <div class="res-left">
+        <div id="resultCrown" aria-hidden="true">👑</div>
+        <h2 id="resultTitle">승리!</h2>
+        <p id="resultSub"></p>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="result-record" id="resultRecord"></div>
+      </div>
+      <div class="res-right">
+        <div id="resultList"></div>
+        <div id="challengeBox" class="challenge-box" hidden></div>
+        <div class="result-actions">
+          <button type="button" id="btnAgain" class="btn-start"><span data-i18n="againBtn">한 판 더</span></button>
+          <button type="button" id="btnToTitle" class="btn-ghost" data-i18n="titleBtn">타이틀</button>
+        </div>
       </div>
     </div>
   </div>

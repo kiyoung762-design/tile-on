@@ -1,6 +1,6 @@
 /* 타일ON (TILE ON) 서비스 워커 — 게임 껍데기를 캐시해 오프라인에서도 열린다.
    모든 기록은 이 기기의 브라우저(localStorage)에만 저장되고 서버로 보내지 않는다. */
-const CACHE = 'tileon-shell-v1';
+const CACHE = 'tileon-v2';
 const FILES = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ const FILES = [
   './js/engine.js',
   './js/i18n.js',
   './js/audio.js',
+  './js/online.js',
   './js/render.js',
   './js/game.js',
   './assets/icon-192.png',
