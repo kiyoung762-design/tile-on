@@ -729,7 +729,12 @@ body.is-dragging{cursor:grabbing;}
   .title-panel{grid-area:panel; max-width:none; margin-top:0; padding:8px 10px; gap:5px; border-radius:14px;}
   .title-footwrap{grid-area:foot;}
   .howto{display:none;}
-  .hero-tiles{gap:4px; margin-bottom:10px;}
+  .hero-tiles{gap:4px; margin-bottom:14px;}
+  .hero-tiles .tile:nth-child(1){transform:rotate(-9deg) translateY(0);}
+  .hero-tiles .tile:nth-child(2){transform:rotate(-4deg) translateY(0);}
+  .hero-tiles .tile:nth-child(3){transform:rotate(1deg) translateY(-2px);}
+  .hero-tiles .tile:nth-child(4){transform:rotate(6deg) translateY(0);}
+  .hero-tiles .tile:nth-child(5){transform:rotate(11deg) translateY(0);}
   .hero-tiles .tile{--tw:34px; --th:47px;}
   .title-kicker{font-size:9.5px; letter-spacing:.2em; margin-bottom:0;}
   .title-logo{font-size:clamp(34px,9.5vh,60px);}
