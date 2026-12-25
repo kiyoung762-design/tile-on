@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>타일ON — engine unit tests</title>
+  <style>body{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#111;color:#eee;padding:20px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>타일ON engine tests</h1>
+<pre id="out">running…</pre>
+<script src="../js/engine.js"></script>
+<script src="engine.test.js"></script>
+<script>
+  (function () {
+    var r = TileOnTests.run();
+    window.__testResult = r;
+    document.getElementById('out').textContent =
+      r.passed + ' / ' + r.total + ' passed\n' +
+      r.results.map(function (x) { return (x.pass ? 'PASS  ' : 'FAIL  ') + x.name + (x.pass ? '' : '\n      ' + x.error); }).join('\n');
+  })();
+</script>
+</body>
+</html>

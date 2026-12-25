@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>타일ON — TILE ON | 다온소프트</title>
+  <meta name="description" content="타일ON (TILE ON) — 106장 도자기 타일을 30점으로 깨우는 두뇌 보드게임! 스마트 AI 3명, 첫 등록 30점, 그룹·런·조커 회수, 힌트 솔버. 100% 무료 · 광고 0 · 가입 0. © DAONSOFT">
+  <meta name="theme-color" content="#2c180c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="타일ON">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DAONSOFT">
+  <meta property="og:title" content="🀄 타일ON — TILE ON | 도자기 타일 두뇌 보드게임">
+  <meta property="og:description" content="106장 도자기 타일 · 첫 등록 30점 · 그룹·런·조커 회수 · 스마트 AI 3명 · 솔버 힌트 · 100% 무료">
+  <meta property="og:url" content="https://kiyoung762-design.github.io/tile-on/">
+  <meta property="og:image" content="https://kiyoung762-design.github.io/tile-on/assets/og-tileon.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="🀄 타일ON — TILE ON | 도자기 타일 보드게임">
+  <meta name="twitter:description" content="106장 도자기 타일 · 첫 등록 30점 · 스마트 AI 3명 · 솔버 힌트 · 100% 무료">
+  <meta name="twitter:image" content="https://kiyoung762-design.github.io/tile-on/assets/og-tileon.jpg">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/engine.js" defer></script>
+  <script src="js/i18n.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/render.js" defer></script>
+  <script src="js/game.js" defer></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TOP BAR ================= -->
+  <header id="topbar">
+    <div class="brand" aria-label="DAONSOFT TILE ON">
+      <span class="brand-ds">DAONSOFT</span><span class="brand-dot">·</span><span class="brand-on">TILE<b>ON</b></span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btnScore" class="pill-btn" data-i18n="scoreboardBtn" hidden>점수판</button>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="ko">KO</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ja">JA</button>
+      </div>
+      <button type="button" id="bgmBtn" class="icon-btn" aria-pressed="true" data-i18n-title="bgmTip"><span id="bgmIcon" aria-hidden="true">🎵</span></button>
+      <button type="button" id="sfxBtn" class="icon-btn" aria-pressed="true" data-i18n-title="sfxTip"><span id="sfxIcon" aria-hidden="true">🔊</span></button>
+    </div>
+  </header>
+
+  <!-- ================= TITLE ================= -->
+  <section id="titleScreen" class="screen" aria-label="Title">
+    <div class="title-hero">
+      <div class="hero-tiles" aria-hidden="true">
+        <div class="tile color-red"><span class="tile-num">7</span><span class="tile-mark mark-circle"></span></div>
+        <div class="tile color-blue"><span class="tile-num">8</span><span class="tile-mark mark-square"></span></div>
+        <div class="tile color-orange"><span class="tile-num">9</span><span class="tile-mark mark-triangle"></span></div>
+        <div class="tile color-black"><span class="tile-num">10</span><span class="tile-mark mark-diamond"></span></div>
+        <div class="tile joker">
+          <svg class="joker-emblem" viewBox="0 0 60 72" aria-hidden="true">
+            <path d="M30 3 L55 30 L30 69 L5 30 Z" fill="#c9963a" stroke="#f3d58a" stroke-width="2.2"/>
+            <path d="M30 12 L45.5 30 L30 57 L14.5 30 Z" fill="#16203a"/>
+            <path d="M30 17 l4.4 8.6 9.6 1 -6.9 6.4 2 9.4 -9.1 -5.1 -9.1 5.1 2 -9.4 -6.9 -6.4 9.6 -1 z" fill="#ffd86b"/>
+            <circle cx="30" cy="30" r="2.6" fill="#8f651e"/>
+          </svg>
+        </div>
+      </div>
+      <div class="title-kicker" data-i18n="kicker">DAONSOFT · 6호 보드게임</div>
+      <h1 class="title-logo"><span class="tl-tile">TILE</span><span class="tl-on">ON</span></h1>
+      <div class="title-ko" data-i18n="appNameKo">타일ON</div>
+      <p class="title-tag" data-i18n="tagline">106장 도자기 타일을 30점으로 깨우는 두뇌 보드게임</p>
+      <p class="title-tag2" data-i18n="tagline2">스마트 AI 3명과 한 판! 세트를 만들고, 늘리고, 조커를 빼앗아라.</p>
+    </div>
+
+    <div class="title-panel">
+      <div class="opt-row">
+        <span class="opt-label" data-i18n="diffLabel">AI 난이도</span>
+        <div class="seg" id="diffSeg" role="group" aria-label="AI difficulty">
+          <button type="button" data-diff="easy" data-i18n="diffEasy">쉬움</button>
+          <button type="button" data-diff="normal" class="active" data-i18n="diffNormal">보통</button>
+          <button type="button" data-diff="hard" data-i18n="diffHard">어려움</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <span class="opt-label" data-i18n="timerLabel">턴 제한 시간</span>
+        <div class="seg" id="timerSeg" role="group" aria-label="Turn timer">
+          <button type="button" data-timer="30" data-i18n="timer30">30초</button>
+          <button type="button" data-timer="60" class="active" data-i18n="timer60">60초</button>
+          <button type="button" data-timer="0" data-i18n="timerInf">무제한</button>
+        </div>
+      </div>
+      <button type="button" id="btnStart" class="btn-start"><span data-i18n="startBtn">게임 시작</span><span class="btn-start-arrow" aria-hidden="true">▶</span></button>
+      <div class="title-records">
+        <div class="rec"><b id="recGames">0</b><span data-i18n="recGames">플레이</span></div>
+        <div class="rec"><b id="recWins">0</b><span data-i18n="recWins">승리</span></div>
+        <div class="rec"><b id="recRate">–</b><span data-i18n="recRate">승률</span></div>
+      </div>
+    </div>
+
+    <div class="howto">
+      <h2 data-i18n="howtoTitle">이렇게 플레이!</h2>
+      <ol>
+        <li data-i18n="how1">손패 14장으로 시작. 첫 등록은 내 손패만으로 합계 30점 이상!</li>
+        <li data-i18n="how2">그룹 — 같은 숫자, 서로 다른 색 3~4장 (빨7·파7·주7)</li>
+        <li data-i18n="how3">런 — 같은 색, 연속된 숫자 3장 이상 (빨3-4-5-6) · 13→1 순환 불가</li>
+        <li data-i18n="how4">턴마다 1장 이상 내려놓기. 테이블 세트는 자유롭게 재배열하고, 조커는 진짜 타일과 바꿔 회수!</li>
+        <li data-i18n="how5">손패를 다 비우면 승리! 더미가 비고 모두 패스하면 남은 패 점수가 가장 낮은 사람 승리.</li>
+      </ol>
+      <div class="howto-examples">
+        <div class="mini-example"><div class="tiles" id="exampleGroup"></div><span data-i18n="howGroupTag">그룹</span></div>
+        <div class="mini-example"><div class="tiles" id="exampleRun"></div><span data-i18n="howRunTag">런</span></div>
+        <div class="mini-example"><div class="tiles" id="exampleJoker"></div><span data-i18n="howJokerTag">조커</span></div>
+      </div>
+    </div>
+    <div class="title-foot" data-i18n="footer">© DAONSOFT · 100% 무료 · 광고 0 · 회원가입 0 · 기록은 이 기기에만 저장됩니다</div>
+    <a class="title-privacy" href="privacy.html" data-i18n="privacy">개인정보 처리방침</a>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="gameScreen" class="screen" aria-label="Game" hidden>
+    <div id="playersStrip">
+      <div class="pchip" data-p="1">
+        <span class="avatar" aria-hidden="true">하</span>
+        <div class="pinfo"><div class="pname">하루</div><div class="pmeta"><span class="pcount">14</span><span class="pmeld no"></span></div></div>
+      </div>
+      <div class="pchip" data-p="2">
+        <span class="avatar" aria-hidden="true">노</span>
+        <div class="pinfo"><div class="pname">노아</div><div class="pmeta"><span class="pcount">14</span><span class="pmeld no"></span></div></div>
+      </div>
+      <div class="pchip" data-p="3">
+        <span class="avatar" aria-hidden="true">세</span>
+        <div class="pinfo"><div class="pname">세라</div><div class="pmeta"><span class="pcount">14</span><span class="pmeld no"></span></div></div>
+      </div>
+      <div class="pchip me" data-p="0">
+        <span class="avatar" aria-hidden="true">나</span>
+        <div class="pinfo"><div class="pname">나</div><div class="pmeta"><span class="pcount">14</span><span class="pmeld no"></span></div></div>
+      </div>
+    </div>
+
+    <div id="boardBar">
+      <div class="deck-chip"><span class="deck-icon" aria-hidden="true"></span><span data-i18n="deckLabel">더미</span><b id="deckCount">50</b></div>
+      <div id="turnInfo" class="mine">내 차례!</div>
+      <div id="timerChip"><span class="timer-ico" aria-hidden="true">⏱</span><b id="timerSec">60</b></div>
+      <div id="timerTrack"><div id="timerFill"></div></div>
+    </div>
+
+    <div id="meldProgress" class="meld-progress" hidden>
+      <span data-i18n="firstMeldLabel">첫 등록</span>
+      <div class="mp-bar"><i id="mpFill"></i></div>
+      <b id="mpText">0 / 30</b>
+    </div>
+
+    <div id="boardWrap">
+      <div id="board" class="felt" aria-label="Table"></div>
+      <div id="boardEmptyMsg" data-i18n="boardEmpty">손패 타일을 여기로 끌어다 놓거나, 타일을 골라 ‘새 세트’를 누르세요</div>
+    </div>
+
+    <div id="hintBanner" class="hint-banner" hidden>
+      <div class="hb-title">💡 <span data-i18n="hintTitle">추천 조합</span><span class="hb-note" id="hintNote"></span></div>
+      <div class="hb-body" id="hintBody"></div>
+      <div class="hb-actions">
+        <button type="button" id="hintApply" class="hb-apply" data-i18n="hintApply">추천대로 놓기</button>
+        <button type="button" id="hintClose" class="hb-close" data-i18n="hintClose">닫기</button>
+      </div>
+    </div>
+
+    <div id="rackArea">
+      <div id="actions">
+        <button type="button" id="btnSortRun" class="act-btn" data-i18n-title="sortRunShort"><b>789</b><span data-i18n="sortRunShort">런 정렬</span></button>
+        <button type="button" id="btnSortGroup" class="act-btn" data-i18n-title="sortGroupShort"><b>777</b><span data-i18n="sortGroupShort">그룹 정렬</span></button>
+        <button type="button" id="btnUndo" class="act-btn"><span class="act-ico" aria-hidden="true">↶</span><span data-i18n="undo">되돌리기</span></button>
+        <button type="button" id="btnReset" class="act-btn"><span class="act-ico" aria-hidden="true">⟲</span><span data-i18n="reset">초기화</span></button>
+        <button type="button" id="btnHint" class="act-btn act-hint"><span class="act-ico" aria-hidden="true">💡</span><span data-i18n="hint">힌트</span></button>
+      </div>
+      <div id="rack">
+        <div class="rack-tier"><div class="rack-tiles" id="handRow1"></div><div class="rack-lip"></div></div>
+        <div class="rack-tier"><div class="rack-tiles" id="handRow2"></div><div class="rack-lip"></div></div>
+      </div>
+      <div id="primaryRow">
+        <button type="button" id="btnEndTurn" class="btn-endturn"><span id="endTurnLabel">턴 완료</span></button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="dragLayer" aria-hidden="true"></div>
+
+  <!-- ================= SCOREBOARD MODAL ================= -->
+  <div id="scoreModal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3 data-i18n="scoreboardTitle">점수판</h3><button type="button" class="modal-x" data-close="scoreModal" aria-label="Close">✕</button></div>
+      <div id="scoreBody"></div>
+      <button type="button" class="btn-ghost" data-close="scoreModal" data-i18n="close" style="width:100%">닫기</button>
+    </div>
+  </div>
+
+  <!-- ================= RESULT MODAL ================= -->
+  <div id="resultModal" class="modal" hidden>
+    <div class="modal-card result-card" id="resultCard" role="dialog" aria-modal="true">
+      <div id="resultCrown" aria-hidden="true">👑</div>
+      <h2 id="resultTitle">승리!</h2>
+      <p id="resultSub"></p>
+      <div id="resultList"></div>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="result-actions">
+        <button type="button" id="btnAgain" class="btn-start"><span data-i18n="againBtn">한 판 더</span></button>
+        <button type="button" id="btnToTitle" class="btn-ghost" data-i18n="titleBtn">타이틀</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
